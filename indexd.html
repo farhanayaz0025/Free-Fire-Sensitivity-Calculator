@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF Sensitivity Lab</title>
+  <meta name="description" content="Mobile-first Free Fire Sensitivity Calculator with device-based recommendations." />
+  <style>
+    :root{
+      --bg:#0b0e14;
+      --card:#121826;
+      --accent:#7cf3c3;
+      --accent2:#7aa2ff;
+      --text:#e6e9ef;
+      --muted:#9aa3b2;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu;
+      background:radial-gradient(1200px 600px at 10% -10%, #1b2140 0%, transparent 60%),
+                 radial-gradient(1200px 600px at 110% 10%, #0f3b2c 0%, transparent 60%), var(--bg);
+      color:var(--text);
+    }
+    header{padding:18px 16px}
+    .badge{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;border-radius:999px;background:rgba(124,243,195,.12);color:var(--accent)}
+    h1{margin:12px 0 6px;font-size:1.35rem}
+    p{margin:0;color:var(--muted)}
+    .container{padding:16px;max-width:680px;margin:auto}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)), var(--card);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px; padding:14px; box-shadow:0 20px 40px rgba(0,0,0,.35)
+    }
+    .grid{display:grid;gap:12px}
+    .grid-2{grid-template-columns:1fr 1fr}
+    label{font-size:.85rem;color:var(--muted)}
+    select,input[type=number]{
+      width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.12);
+      background:#0e1424; color:var(--text)
+    }
+    .btn{
+      margin-top:12px; width:100%; padding:14px; border-radius:14px; border:0;
+      background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#07110c; font-weight:700
+    }
+    .result{margin-top:14px; display:grid; gap:10px}
+    .pill{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:14px;background:#0e1424;border:1px solid rgba(255,255,255,.1)}
+    .pill b{font-size:1.1rem}
+    footer{padding:18px 16px;color:var(--muted);text-align:center}
+    .unique{
+      margin-top:10px; padding:10px; border-radius:14px; border:1px dashed rgba(124,243,195,.4);
+      background:rgba(124,243,195,.06)
+    }
+  </style>
+</head>
+<body>
+  <header class="container">
+    <span class="badge">⚡ Mobile‑First • No Hacks</span>
+    <h1>Free Fire Sensitivity Lab</h1>
+    <p>Device‑aware recommendations for smoother drag shots.</p>
+  </header>
+
+  <main class="container grid">
+    <section class="card grid">
+      <div class="grid grid-2">
+        <div>
+          <label>Phone Brand</label>
+          <select id="brand">
+            <option>Samsung</option><option>Xiaomi</option><option>Realme</option><option>Vivo</option><option>OPPO</option><option>Infinix</option><option>Tecno</option><option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label>RAM (GB)</label>
+          <select id="ram">
+            <option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option><option value="8">8</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div>
+          <label>Refresh Rate (Hz)</label>
+          <select id="hz"><option>60</option><option>90</option><option>120</option></select>
+        </div>
+        <div>
+          <label>DPI (optional)</label>
+          <input id="dpi" type="number" placeholder="e.g. 440" />
+        </div>
+      </div>
+      <button class="btn" onclick="calc()">Calculate Sensitivity</button>
+      <div class="unique">✨ Uncommon touch: values auto‑tune using RAM, refresh rate & DPI for mobile stability.</div>
+    </section>
+
+    <section class="card result" id="out" hidden>
+      <div class="pill"><span>General</span><b id="g">—</b></div>
+      <input type="range" min="60" max="100" id="gR" oninput="sync('g',this.value)">
+      <div class="pill"><span>Red Dot</span><b id="r">—</b></div>
+      <input type="range" min="50" max="95" id="rR" oninput="sync('r',this.value)">
+      <div class="pill"><span>2x Scope</span><b id="s2">—</b></div>
+      <input type="range" min="45" max="85" id="s2R" oninput="sync('s2',this.value)">
+      <div class="pill"><span>4x Scope</span><b id="s4">—</b></div>
+      <input type="range" min="35" max="75" id="s4R" oninput="sync('s4',this.value)">
+      <div class="pill"><span>AWM Scope</span><b id="awm">—</b></div>
+      <input type="range" min="25" max="65" id="awmR" oninput="sync('awm',this.value)">
+      <div class="pill"><span>Free Look</span><b id="fl">—</b></div>
+      <input type="range" min="65" max="100" id="flR" oninput="sync('fl',this.value)">
+    </section>
+  </main>
+
+  <footer>Fan‑made tool. Adjust ±2–5 if needed for personal comfort.</footer>
+
+  <script>
+    function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+    function deviceWeight(brand){
+      const map={Samsung:1.02,Xiaomi:1.01,Realme:1.0,Vivo:0.99,OPPO:0.99,Infinix:0.98,Tecno:0.98,Other:1.0};
+      return map[brand]||1.0;
+    }
+    function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+    function calc(){
+      const brand=document.getElementById('brand').value;
+      const ram=+document.getElementById('ram').value;
+      const hz=+document.getElementById('hz').value;
+      const dpiInput=document.getElementById('dpi').value;
+      const dpi=dpiInput?+dpiInput:420;
+
+      // NEW UNIQUE ALGO: weighted smoothing for low-end phones
+      let base=88;
+      base+= (ram-4)*2.5;           // RAM stability
+      base+= Math.log(hz/60+1)*8;   // refresh curve
+      base+= (dpi-420)/60;          // dpi micro tune
+      base*= deviceWeight(brand);   // brand weight
+
+      // jitter control for low RAM
+      if(ram<=3) base-=4;
+
+      const general=clamp(Math.round(base),70,100);
+      const red=clamp(Math.round(base*0.92),60,95);
+      const s2=clamp(Math.round(base*0.78),50,85);
+      const s4=clamp(Math.round(base*0.68),40,75);
+      const awm=clamp(Math.round(base*0.58),30,65);
+      const fl=clamp(Math.round(base*1.03),70,100);
+
+      out.hidden=false;
+      g.textContent=general; r.textContent=red; s2.textContent=s2; s4.textContent=s4; awm.textContent=awm; fl.textContent=fl;
+      gR.value=general; rR.value=red; s2R.value=s2; s4R.value=s4; awmR.value=awm; flR.value=fl;
+      // ensure scopes sync correctly
+      document.getElementById('s2').textContent = s2;
+      document.getElementById('s4').textContent = s4;
+      document.getElementById('awm').textContent = awm;
+      document.getElementById('fl').textContent = fl;
+    }
+  function sync(id,val){
+      document.getElementById(id).textContent=val;
+    }
+  </script>
+</body>
+</html>
+
+
